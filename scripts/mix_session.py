@@ -3,6 +3,7 @@
 import hashlib
 import re
 import subprocess
+import host_path
 from copy import deepcopy
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -537,7 +538,7 @@ def bounce(folder, text, duration, target):
     try:
         subprocess.run(
             [
-                "/Applications/REAPER.app/Contents/MacOS/REAPER",
+                host_path.executable(),
                 "-newinst",
                 "-nosplash",
                 "-renderproject",

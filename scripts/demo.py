@@ -12,7 +12,7 @@ from mcp.client.stdio import stdio_client
 async def run():
     cmd = StdioServerParameters(
         command=sys.executable,
-        args=["-I", "-B", str(Path(__file__).resolve().with_name("music_mcp.py"))],
+        args=["-I", "-B", "-X", "utf8", str(Path(__file__).resolve().with_name("music_mcp.py"))],
         env={k: v for k, v in os.environ.items() if k.startswith("PHRASEWEAVE_")},
     )
     async with stdio_client(cmd) as (inp, out), ClientSession(inp, out) as client:

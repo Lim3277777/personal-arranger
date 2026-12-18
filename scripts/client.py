@@ -9,7 +9,7 @@ from mcp.client.stdio import stdio_client
 async def main():
     cmd = StdioServerParameters(
         command=sys.executable,
-        args=["-I", "-B", str(Path(__file__).with_name("music_mcp.py").resolve())],
+        args=["-I", "-B", "-X", "utf8", str(Path(__file__).with_name("music_mcp.py").resolve())],
         env={
             k: v
             for k, v in __import__("os").environ.items()

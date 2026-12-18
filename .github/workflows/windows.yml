@@ -1,0 +1,22 @@
+name: Windows demo
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  demo:
+    runs-on: windows-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Exercise the Windows launcher in a clean workspace
+        shell: cmd
+        run: |
+          set "PHRASEWEAVE_HOME=%RUNNER_TEMP%\Music Test"
+          python -m venv .venv || exit /b 1
+          call Windows.cmd || exit /b 1
+          .venv\Scripts\python.exe -X utf8 scripts\client.py versions || exit /b 1

@@ -4,6 +4,7 @@ import copy
 import io
 from pathlib import Path
 import subprocess
+import host_path
 from tempfile import TemporaryDirectory
 import imageio_ffmpeg
 import numpy as np
@@ -62,7 +63,7 @@ def host(tmp, s, files, guides="", lanes=None, reference=None):
     session.write_text(header + "\n" + config + body + guides + ">\n")
     subprocess.run(
         [
-            "/Applications/REAPER.app/Contents/MacOS/REAPER",
+            host_path.executable(),
             "-newinst",
             "-nosplash",
             "-renderproject",

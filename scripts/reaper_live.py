@@ -1,6 +1,7 @@
 """Narrow local bridge to the active REAPER tab. No general Lua execution endpoint."""
 
 import math
+import sys
 import os
 from pathlib import Path
 import subprocess
@@ -142,6 +143,8 @@ def parse(raw, score):
 
 
 def inspect(path, score, cue=None):
+    if sys.platform != "darwin":
+        raise NotImplementedError("Live inspection requires macOS. Open the RPP manually for playback.")
     folder = path.resolve().parent
     projects = [
         p
