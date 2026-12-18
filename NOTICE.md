@@ -1,6 +1,6 @@
 # Credits · 来源与许可
 
-The MIT license covers original PhraseWeave code and documentation. External materials retain their terms. MIT 适用于织句原创代码及文档，外部材料按各自条款使用。
+The MIT license covers original PhraseWeave code and documentation. External materials retain their terms. MIT 适用于个人音乐室的原创代码及文档，外部材料按各自条款使用。
 
 | Path | Source and modifications |
 | --- | --- |

@@ -1,68 +1,44 @@
-# PhraseWeave · 织句
+# PhraseWeave · Personal Music Studio
 
-**A local arrangement and mix-review toolkit for REAPER, with a Python engine, a stdio MCP server and an agent skill.**
+[中文](README.zh-CN.md) · [Windows and macOS setup](docs/SETUP.md) · [Workflow](WORKFLOW.md) · [Mix notes](docs/MIX.md)
 
-[中文说明](README.zh-CN.md) · [Studio workflow](WORKFLOW.md) · [Mix research](docs/MIX.md) · [License and credits](NOTICE.md)
+Arrange music with Astra and edit the result in REAPER. Start by describing what you hear.
 
-Start with a musical complaint. “The singer jumps out on the first line.” Listen to the line against the band, pull one layer out, then audition one change at the same loudness. Keep the version that makes the phrase work. PhraseWeave gives an agent the score, isolated parts, listening tests and a way to write the chosen change to a new project.
+> The singer sounds too close in the first verse. Bring the voice back into the band, but keep the breaths. Leave the chorus alone and let me hear both versions.
 
-| Question | First check | What to hear |
-| --- | --- | --- |
-| Does a melody land late? | `inspect_rhythm_alignment` | Compare the acoustic attack to the intended beat. Preserve pickups and rests. |
-| Is the singer too far forward? | `inspect_mix_session` → `inspect_keyed_balance` | Compare lead level and the actual loss across the summed backing. |
-| Is the solo helping? | `hear_role` with and without the part | Listen through the handoff to the next line. |
-| Did the fix survive export? | `delivery_check` | Reopen the print and editable session. Record what changed and what still fails. |
+With PhraseWeave connected, you can ask Astra to find the lines that stand out and adjust them in a separate project. Open it in REAPER to solo the vocal, mute an instrument, or switch between the two takes.
 
-## Known weaknesses and ongoing research
+## Hear the demo
 
-**Exposed electric guitar is the hardest case.** A convincing isolated decay can still turn into a row of disconnected notes. We are testing repeated picks, string changes, slide timing, muting and phrase endings. Short rhythm parts can disguise these faults. Compare a complete slow line against a version with the lead muted. The public instrument uses synthesized plucks. Advanced recorded-contact experiments depend on absent external recordings.
+Install Python 3.12, [download the project](https://github.com/Lim3277777/PhraseWeave/archive/refs/heads/main.zip), and unzip it. The first run needs an internet connection to install dependencies.
 
-Piano sustain across harmony changes, breath and attack timing in winds, and vocal distance against a sparse arrangement also need listening tests. Do not interpret a clean meter, a low timing error or a passed review as evidence of human realism. [How to contribute a counterexample](CONTRIBUTING.md).
-
-## Try it with no recordings
-
-Use Python 3.12 and a POSIX shell. The verified desktop target is macOS on Apple silicon with REAPER 7.86. Initial dependency installation needs internet access. The example uses three synthesized parts and takes no user input.
+- **Windows x64** — Double-click [Windows.cmd](Windows.cmd). Install the Python launcher (py) with Python.
+- **macOS** — Open Terminal in the project folder and run these commands.
 
 ```sh
-git clone https://github.com/Lim3277777/PhraseWeave.git
-cd PhraseWeave
 python3.12 -m venv .venv
 .venv/bin/python -m pip install -r scripts/mcp-reqs.txt
 .venv/bin/python scripts/demo.py
 ```
 
-The demo sends a four-bar electric piano, bass and kick sketch over MCP, exports a main RPP, an editable production RPP with muted MIDI guides, MIDI, M4A, score and stems, then checks their overlapping bands. It prints the paths. Open the main RPP first. Run again to create a separate project. For a second mix with actual REAPER render checks, install REAPER at its standard macOS location and run `.venv/bin/python scripts/demo.py --mix`. A pending review at the end is expected.
+The demo creates four bars of electric piano, bass, and kick with local synths. Play the M4A in the output folder or open the matching RPP in REAPER to hear each part. The folder also contains a MIDI file, the score, and a second REAPER project with muted MIDI guides.
 
-## Connect an agent
+## Arrange with Astra
 
-Use the following stdio configuration with absolute paths. Choose an empty dedicated music directory. If omitted, the workspace defaults to `~/Music/PhraseWeave`. Projects live in its `projects` subdirectory. Pass source file names relative to the workspace.
+[Connect the local MCP server](docs/SETUP.md) to your client and ask Astra to read [SKILL.md](SKILL.md). The demo runs on its own. Astra, REAPER, and commercial sounds are separate.
 
-```json
-{
-  "mcpServers": {
-    "phraseweave": {
-      "command": "/absolute/path/PhraseWeave/.venv/bin/python",
-      "args": ["-I", "-B", "/absolute/path/PhraseWeave/scripts/music_mcp.py"],
-      "env": {"PHRASEWEAVE_HOME": "/absolute/path/my-music-workspace"}
-    }
-  }
-}
-```
+Try one change at a time.
 
-Open [SKILL.md](SKILL.md) as agent instructions. Try “Use PhraseWeave to compare the electric piano with the band over seconds 0–8. Audition the mix without the piano before changing anything.” The catalog has English tool names, bilingual guidance and some Chinese parameter descriptions and output labels. Keep the exact version IDs returned by `versions`.
+1. “In Night Ferry, lock the bass to the kick for two bars. Leave more space in the last two.”
+2. “Keep the notes. Try a darker plucked sound and let me hear it with the bass.”
+3. “Match the loudness and compare the first eight seconds. Keep the original project.”
 
-```sh
-.venv/bin/python scripts/client.py versions
-.venv/bin/python scripts/client.py production_workflow '{"section":4,"language":"en"}'
-.venv/bin/python scripts/verify_portable.py
-.venv/bin/python -B -m unittest discover -s scripts -p 'check_*.py'
-```
+If you sync samples from Splice, PhraseWeave can search short WAV files by duration and brightness. It never signs in, downloads sounds, or spends credits. Only use material you have permission to use.
 
-## Scope and privacy
+## What still needs work
 
-- **Included** — score and phrase editing, synthetic audition voices, timing analysis, local sample ranking, A/B listening, REAPER export and mix checks. See [workflow and dependencies](WORKFLOW.md).
-- **Optional** — REAPER for host operations. Specific guitar banks, source separation, pitch models and realistic sample libraries are external. Fixture-dependent tests report skips. No proprietary audio, weights or DAW binaries ship here.
-- **Splice** — `find_splice_sounds` searches synced local short WAVs. The agent can choose a candidate for an original line. No account access, downloads or credit spending. [How to audition](WORKFLOW.md#2-choose-a-sound).
-- **Trust boundary** — operate on trusted scores in a dedicated workspace. The server runs with your local user permissions. A connected AI client may send returned paths, metadata and audio previews to its provider. Review client permissions before using personal material. Keep media, licenses, credentials and song projects out of commits.
+**Slow electric guitar solos are the hardest part.** A note can ring out beautifully on its own and still sound disconnected from the next one. We listen for changes in pick attack, slides, string crossings, and the way a player mutes a note just before the singer returns. The public guitar uses synthesized plucks. Some experiments require separate recordings.
 
-Original code is MIT licensed. See [NOTICE.md](NOTICE.md) for attribution and separate terms.
+We also listen for piano notes that linger across chord changes, late entrances on wind instruments, and vocals that jump forward when the band drops out. If you hear one of these problems, [send a short original example](CONTRIBUTING.md) and tell us where to listen.
+
+Keep songs, sample packs, and credentials outside the repository. Your AI client may send file paths, analysis, or audio excerpts to its provider. Original code is available under the [MIT license](LICENSE). See [credits](NOTICE.md) for third-party terms.

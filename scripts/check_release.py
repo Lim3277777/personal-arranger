@@ -23,6 +23,8 @@ class PublicTree(unittest.TestCase):
                 name
                 in {
                     ".gitignore",
+                    ".github/workflows/windows.yml",
+                    "Windows.cmd",
                     "LICENSE",
                     "assets/groove/LICENSE",
                     "assets/dawproject/LICENSE",

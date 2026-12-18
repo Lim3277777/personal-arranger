@@ -1,70 +1,44 @@
-# 织句 · PhraseWeave
+# 个人音乐室 · PhraseWeave
 
-**面向 REAPER 的本地编曲与混音审核工具，包含 Python 引擎、标准输入输出 MCP 服务和编曲 Skill。**
+[English](README.md) · [Windows 与 macOS 安装](docs/SETUP.md) · [编曲流程](WORKFLOW.zh-CN.md) · [混音笔记](docs/MIX.zh-CN.md)
 
-[English](README.md) · [制作工作流](WORKFLOW.zh-CN.md) · [混音研究](docs/MIX.zh-CN.md) · [授权和来源](NOTICE.md)
+用 Astra 编曲，在 REAPER 里听和改。哪怕你不会弹琴，也可以从一句听感开始。
 
-从一句听感反馈开始。比如“第一句人声太靠前”，先听主唱和乐队一起进入，撤掉可能抢位置的一层，再用相同响度对比。确认哪一种更自然之后，才写入独立的新工程。织句把乐谱、分轨和这些对照交给音乐人和智能体一起判断。
+> 第一段唱得太靠前了。把人声往乐队里收一点，但别丢掉换气声。副歌先别动，做两版给我听。
 
-| 你听到什么 | 先用哪个工具 | 重点听什么 |
-| --- | --- | --- |
-| 节奏好像晚了一点 | `inspect_rhythm_alignment` | 比较实际发声和预期拍点，保留弱起与停顿 |
-| 人声浮在伴奏上 | `inspect_mix_session` → `inspect_keyed_balance` | 分开判断人声音量和各组伴奏合起来的实际退让 |
-| 独奏和乐队不搭 | `hear_role` | 对比有无独奏，听到下一句人声接回 |
-| 导出后感觉又变了 | `delivery_check` | 重开实印版与制作版，核对文件与复听记录 |
+你可以把这句话交给接好 PhraseWeave 的 Astra。让它先找出主唱和伴奏分别在哪几秒变响，再试着调整这几句。打开新工程，你能单独听主唱、关掉一件乐器，或者把调整过的那一句和原来那一句来回比较。
 
-## 仍在研究的薄弱点
+## 先听一个例子
 
-**最难的是独奏电吉他。** 单个音的衰减已经可以单独控制，但慢速换弦、连续重拨、大跨度滑音、制音与句尾仍可能暴露拼接感。短扫弦放在乐队里容易掩盖问题。我们正在用完整慢句和撤去主奏的版本对照。公开版采用合成拨弦，真实触弦实验依赖额外的录音库。
+准备好 Python 3.12。下载[项目压缩包](https://github.com/Lim3277777/PhraseWeave/archive/refs/heads/main.zip)，解压后打开项目文件夹。
 
-钢琴换和弦时的踏板堆积、管乐换气和音头迟到、稀疏主歌的人声距离也需要继续听辨。数值达标无法证明听起来像真人。欢迎提交[能复现问题的小例子](CONTRIBUTING.md)。
-
-## 用四小节跑通流程
-
-使用 Python 3.12 和 POSIX 终端。已实测的桌面环境是 Apple 芯片 Mac 与 REAPER 7.86。首次安装需要联网。示例完全使用合成音色。
+- **Windows x64**　双击 [Windows.cmd](Windows.cmd)。需要安装 Python 的 py 启动器。
+- **macOS**　在项目文件夹打开终端，运行下面三行。
 
 ```sh
-git clone https://github.com/Lim3277777/PhraseWeave.git
-cd PhraseWeave
 python3.12 -m venv .venv
 .venv/bin/python -m pip install -r scripts/mcp-reqs.txt
 .venv/bin/python scripts/demo.py
 ```
 
-示例通过 MCP 写入电钢琴、贝斯和底鼓，生成主工程、含静音 MIDI 参考轨的制作工程、MIDI、M4A、源谱与分轨，随后检查频带重叠。终端会打印文件路径。先打开主工程试听。每次运行都会新建独立项目。
+首次运行需要联网安装依赖。示例是四小节电钢琴、贝斯和底鼓，用本地合成音色生成。直接播放输出目录里的 M4A，或者用 REAPER 打开同名 RPP 看分轨。你还会得到 MIDI、源谱和一份带静音 MIDI 参考轨的制作工程。
 
-在 macOS 默认位置安装 REAPER 后，运行 `.venv/bin/python scripts/demo.py --mix`，可以继续制作第二版并实际渲染两份工程。最后显示等待人工复听是正常结果。
+## 和 Astra 一起改
 
-## 接入智能体
+按[连接说明](docs/SETUP.md)把本地 MCP 服务接入你使用的客户端，再让 Astra 读取 [SKILL.md](SKILL.md)。示例可以独立运行。仓库不附带 Astra、REAPER 或商业音源。
 
-把下面的路径改成绝对路径。选择独立的空工作目录。默认目录是 `~/Music/PhraseWeave`，工程位于其下的 `projects`。输入音频按工作目录的相对路径指定。
+可以先试这三个要求。
 
-```json
-{
-  "mcpServers": {
-    "phraseweave": {
-      "command": "/absolute/path/PhraseWeave/.venv/bin/python",
-      "args": ["-I", "-B", "/absolute/path/PhraseWeave/scripts/music_mcp.py"],
-      "env": {"PHRASEWEAVE_HOME": "/absolute/path/my-music-workspace"}
-    }
-  }
-}
-```
+1. “打开 Night Ferry，前两小节让贝斯跟底鼓一起落下，后两小节留一点空拍。”
+2. “保留音符，换一个暗一点的拨弦音色。先让我听它和贝斯放在一起的感觉。”
+3. “把两个版本调到差不多一样响，对比前八秒。原来的工程留着。”
 
-把 [SKILL.md](SKILL.md) 交给智能体。试着说“用织句听前八秒，先对比电钢琴和乐队的配合，再撤掉电钢琴听一次，暂时不改工程”。工具名使用英文，部分参数和输出标签使用中文。版本标识原样使用 `versions` 的返回值。
+如果你已经在 Splice 同步了短 WAV，工具也能按时长和明暗找音色。它不会登录账号、下载素材或扣点。只在有使用权的情况下把素材放进作品。
 
-```sh
-.venv/bin/python scripts/client.py versions
-.venv/bin/python scripts/client.py production_workflow '{"section":4,"language":"zh"}'
-.venv/bin/python scripts/verify_portable.py
-.venv/bin/python -B -m unittest discover -s scripts -p 'check_*.py'
-```
+## 还在研究什么
 
-## 能力和边界
+**电吉他慢速独奏最容易露出破绽。** 单音的尾巴可以很自然，换一根弦、跨几个音，仍会听出拼接感。我们在逐句听重拨、滑音和制音，特别留意吉他停下、人声接回的那一拍。公开示例用合成拨弦，部分实验需要另备真实录音。
 
-- **已包含**　乐句编辑、合成试听音色、节奏诊断、本地选材、对照试听、REAPER 导出和混音复核。
-- **可选依赖**　宿主操作需 REAPER。指定的真实吉他库、分离及音高模型、采样乐器需另备。缺少对应素材的测试会明确跳过。仓库不含商业音源、模型权重或 DAW 安装包。
-- **Splice**　`find_splice_sounds` 搜索本机同步的短 WAV，用来演奏新写的乐句。不访问账号，不自动下载或花点数。[选材步骤](WORKFLOW.zh-CN.md)。
-- **隐私**　仅在独立目录处理可信工程。服务具有当前用户权限，连接的智能体可能将返回的路径、元数据和试听片段传给服务商。使用私人录音前先检查客户端权限。不要提交歌曲、缓存、密钥和素材许可凭证。
+钢琴换和弦时的踏板余音、管乐的换气，以及伴奏变薄时主唱突然显得很近，也是我们持续复听的地方。遇到问题，欢迎带一小段自写的音符和具体秒数来[提交反馈](CONTRIBUTING.md)。
 
-原创代码采用 MIT 许可证。外部数据及格式文件的来源与授权见 [NOTICE.md](NOTICE.md)。
+请把个人录音、采样包、工程和密钥留在仓库外。客户端可能把路径、分析结果或试听片段发给模型服务商。原创代码采用 [MIT 许可](LICENSE)，第三方内容见[来源与授权](NOTICE.md)。
