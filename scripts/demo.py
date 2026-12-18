@@ -64,6 +64,18 @@ async def run():
         )
         result = await call("export_reaper", version=take["version"])
         print(json.dumps(result, ensure_ascii=False, indent=2))
+        # Independent expected kick times in a 96 BPM exercise, including a pickup.
+        timing = dict(
+            trim=0.1,
+            drums=[dict(track=3, kind="kick", start=0, end=9.9, beat=0.625,
+                        anchors=[0.1, 1.6625, 2.6, 4.1625, 5.1, 6.6625, 7.6, 9.1625])],
+        )
+        sync = await call("inspect_reference_sync", version=result["version"], timing=timing)
+        assert sync["windows"][0]["on"] == 8, sync
+        timing["drums"][0]["anchors"] = [v + 0.3125 for v in timing["drums"][0]["anchors"]]
+        shifted = await call("inspect_reference_sync", version=result["version"], timing=timing)
+        assert shifted["windows"][0]["state"] == "half_beat_early", shifted
+        print("Timing: verified aligned and half-beat early controls")
         audit = await call(
             "inspect_mix_session", version=result["version"], target=1, start=0, end=8
         )
@@ -95,7 +107,8 @@ async def run():
                     "inspect_keyed_balance", version=version, key=1, start=0, end=8
                 )
             )
-            check = await call("delivery_check", version=version)
+            check = await call("delivery_check", version=version, timing=timing)
+            assert "Missing: timing" in check["blockers"] and check["timing"]["review"] == [1]
             assert not check["ready"] and "Missing: host" in check["blockers"]
             print("Review pending", check["blockers"])
 

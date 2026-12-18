@@ -15,7 +15,7 @@
 
 **Import vocals or MIDI → Align the beat → Arrange the parts → Mix → Listen and revise → Export**
 
-1. Check the groove with just the vocal, drums, and bass.
+1. Check drums and vocals against the recording. Listen across transitions and gaps in sustained phrases.
 2. Add the lead and backing parts. Listen to each on its own, then together.
 3. Compare both versions at the same loudness. Revisit any part that still sounds off.
 

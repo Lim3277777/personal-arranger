@@ -6,7 +6,7 @@ import hashlib
 import itertools
 import math
 
-ROUNDS = ("arrangement", "balance", "full_playback", "host")
+ROUNDS = ("timing", "arrangement", "balance", "full_playback", "host")
 
 
 def fingerprint(folder):

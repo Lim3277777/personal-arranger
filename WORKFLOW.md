@@ -34,8 +34,21 @@ Guitar research separates re-picks, hammer-ons, string changes and endings. Test
 
 1. Compare the same phrase in context, solo and muted. Try the smallest change against the current mix and a second treatment. Match the complete mixes. Inspect vocal prominence, summed dynamic EQ and mono compatibility. Do not infer preference from a graph.
 2. `export_reaper` writes a new version. `write_mix_session` takes a complete mix plan and the snapshot from `inspect_mix_session`. It starts from the base tracks, then renders print and editable sessions. Check MIDI readback, paths, decoded AAC and true peaks. Reopen the intended tab, verify no missing media, play through the issue and reset the cursor. Keep unresolved issues open.
-3. For a mixed project call `delivery_check` with `version`. Use its `revision` for every record. Each `rounds` entry has `revision, stage, start, end, pass, heard`. Include `arrangement, balance, full_playback, host`. Each `issues` entry has `revision, start, end, problem, change, recheck, resolved`. Use seconds. Play the complete song from zero to its end. An edit invalidates old evidence. Report blockers and repeat after each repair.
+3. For a mixed project call `delivery_check` with `version`. Use its `revision` for every record. Each `rounds` entry has `revision, stage, start, end, pass, heard`. Include `timing, arrangement, balance, full_playback, host`. Each `issues` entry has `revision, start, end, problem, change, recheck, resolved`. Use seconds. Play the complete song from zero to its end. An edit invalidates old evidence. Report blockers and repeat after each repair.
 4. For `source_policy=voice_only` add `sources` and a full-length `instrumental` review without any vocal returns. Declare scored tracks `new_score`. For audio use `isolated_vocal, vocal_fx, local_clap, cc0_percussion, generated_noise` or documented `original_recording, licensed_sample` with `source_note`. Only authorized reuse permits `authorized_backing` plus a scope note. Check sources independently. A declaration and a digest alone cannot prove provenance. Repetition flags are listening prompts.
+
+### Check timing
+
+Mark pickups, drum entries, vocal phrases and endings on the original recording before scoring. Label kick and snare separately. After export, call `inspect_reference_sync` on the printed tracks. Substitute actual track numbers and times. Check both sides of a transition and use separate windows when the beat or pattern changes.
+
+```json
+{"version":"<version>","timing":{"trim":0.1,"drums":[{"kind":"kick","track":2,"start":0,"end":8,"beat":0.5,"anchors":[0.1,2.1,4.1,6.1]}],"phrases":[{"track":4,"start":4,"end":6,"minimum":0.065}]}}
+```
+
+- Tracks and windows start at 1. Use project seconds for `start/end`, seconds per reference beat for `beat` and untrimmed recording times for `anchors`. Set `trim` to the seconds cut from the start. Keep reference cues independent of the new score.
+- Optionally add `"drum_reference":"drums.wav"` to `timing` and replace anchors with `"exemplar":4.1` for a recurring drum stroke. Add `"voice":{"track":1,"start":0,"end":30,"reference":"voice.wav"}` for a vocal check. Use untrimmed 44.1 kHz mono or stereo WAVs up to ten minutes long in the projects root. Compare individual drum stems and the same vocal take. Remove temporary stems after review and keep them out of Git.
+- Compare matches on time and half a beat early or late within 25 ms. Three-second vocal windows report positive lag for a late print. Review absolute offsets over 20 ms and estimated drift over 12 ms. Treat `skipped` as unknown. Only mark sustained `phrases`. The default flags internal near-silence of at least 65 ms. These are screening settings. Reverb can hide gaps. Preserve deliberate syncopation, breaths and rests.
+- Pass the same `timing` to `delivery_check` for the mixed version. Use its `revision` and `timing.timing_id`. Include `timing_id` in the `stage=timing` records covering all windows. Explain each flagged number in `review`, for example `"decisions":{"1":"Downbeats agree on both sides. Keep the fill."}`. Fix problems and rerun. Only omit the plan for original work or when no usable reference exists. Document `manual_reason` and what you heard in that round. Manual checks remain unmeasured. In REAPER use Computer Use to verify the path and output, play across each change and return to zero.
 
 ## 5 Reproduce the checks
 

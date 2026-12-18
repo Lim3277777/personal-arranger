@@ -26,6 +26,7 @@ import piano_touch
 import foreground
 import sound_scene
 from listening import Excerpt
+from timing_review import TimingPlan
 
 HOME = (
     Path(os.getenv("ARRANGER_HOME") or Path.home() / "Music" / "personal-arranger")
@@ -43,7 +44,7 @@ app = FastMCP(
     instructions=(
         "Personal Arranger. Work locally, preview changes and preserve originals. Use production_workflow for guidance. 用 versions 选准作品，区分分析、试听和制作。保留用户喜欢的部分，按请求限定改动。"
         "先听目标时间窗，指出这句谁是主角。记忆点问题先听陈述与回收、再用 hear_role 撤轨对照。从零重写仅带入指定输入和时间线。用 production_workflow 读取制作步骤。独奏自然、合奏突兀时，用 inspect_instrument_pass 指定 foreground 找同音重拨，"
-        "先比较原版和减法方案。主奏先用 inspect_lead_choices 和 hear_lead_choice 对比快句与留白。乐句内部换音再查 inspect_guitar_joins。合奏节奏先查 inspect_rhythm_alignment，包络只用于定位，再听分轨。钢琴重叠查 inspect_piano_touch。混音查 inspect_mix_session。按需查 arranging_notes。"
+        "先比较原版和减法方案。主奏先用 inspect_lead_choices 和 hear_lead_choice 对比快句与留白。乐句内部换音再查 inspect_guitar_joins。先用 inspect_reference_sync 对照原录音，再用 inspect_rhythm_alignment 核对谱面，包络只用于定位，再听分轨。钢琴重叠查 inspect_piano_touch。混音查 inspect_mix_session。按需查 arranging_notes。"
         "有制作请求才写新版，核对源谱、实印音频、制作版与段外一致性。双工程交付前调用 delivery_check。已知问题未修复并复听通过时继续返工，任何改动使上轮审核失效。"
     ),
     log_level="WARNING",
@@ -197,17 +198,30 @@ def production_workflow(section: int = 0, language: Literal["en", "zh"] = "en") 
 
 
 @app.tool(annotations=read, structured_output=False)
+def inspect_reference_sync(version: str, timing: TimingPlan) -> dict:
+    """Compare printed drums and vocals to original seconds and scan sustained phrases for gaps. 复核原录音与实印节奏、主唱漂移、连奏断音。只读，轨号从 1 起，参考 WAV 放在项目库根目录。见 production_workflow(4)。"""
+    import timing_review
+
+    path, score = get(version)
+    return timing_review.inspect(ROOT, project_for(path), score, timing)
+
+
+@app.tool(annotations=read, structured_output=False)
 def delivery_check(
     version: str,
     rounds: list[dict] | None = None,
     issues: list[dict] | None = None,
     spans: list[list[float]] | None = None,
+    timing: TimingPlan | None = None,
 ) -> dict:
-    """Validate a mixed revision against listening records and issues. 复核双工程混音版本。先空查取得 revision 和重复提示，再传入审听记录及全部问题。参数见 production_workflow(4)。"""
+    """Check the mixed revision and rerun the timing plan. 先空查 revision，提交 timing 和复听记录。无独立参考时记录手工对照原因。见 production_workflow(4)。"""
     import delivery_review
+    import timing_review
 
     path, score = get(version)
-    return delivery_review.review(path, score, rounds or [], issues or [], spans)
+    status = delivery_review.review(path, score, rounds or [], issues or [], spans)
+    report = timing_review.inspect(ROOT, project_for(path), score, timing) if timing else None
+    return timing_review.verify(status, rounds or [], report, score["duration"])
 
 
 @app.tool(annotations=create)

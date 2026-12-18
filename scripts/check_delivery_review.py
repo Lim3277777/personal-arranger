@@ -30,7 +30,7 @@ class Gate(TestCase):
 
     def test_changed_take_invalidates(self):
         self.assertFalse(dr.decide("B", 8, self.rounds, [])["ready"])
-        self.rounds[2]["end"] = 7
+        next(r for r in self.rounds if r["stage"] == "full_playback")["end"] = 7
         self.assertFalse(dr.decide("A", 8, self.rounds, [])["ready"])
         with TemporaryDirectory() as f:
             p = Path(f) / "stem.wav"
