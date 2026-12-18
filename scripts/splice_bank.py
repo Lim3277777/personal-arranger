@@ -21,7 +21,7 @@ TAGS = {
 
 def root():
     return Path(
-        os.getenv("PHRASEWEAVE_SPLICE") or Path.home() / "Splice" / "sounds"
+        os.getenv("ARRANGER_SPLICE") or Path.home() / "Splice" / "sounds"
     ).expanduser()
 
 

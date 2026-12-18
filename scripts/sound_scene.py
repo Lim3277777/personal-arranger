@@ -15,7 +15,7 @@ S = fx.s
 import os
 
 BANK = (
-    Path(os.getenv("PHRASEWEAVE_HOME") or Path.home() / "Music" / "PhraseWeave")
+    Path(os.getenv("ARRANGER_HOME") or Path.home() / "Music" / "personal-arranger")
     .expanduser()
     .resolve()
     / "samples"

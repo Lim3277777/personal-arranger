@@ -19,6 +19,10 @@ class PublicTree(unittest.TestCase):
         for name in filter(None, manifest):
             p = root / name
             self.assertFalse(p.is_symlink(), name)
+            if name == "assets/logo.png":
+                self.assertLess(p.stat().st_size, 1_000_000)
+                self.assertEqual(p.read_bytes()[:8], bytes.fromhex("89504e470d0a1a0a"))
+                continue
             self.assertTrue(
                 name
                 in {
@@ -43,7 +47,7 @@ class PublicTree(unittest.TestCase):
                 name,
             )
             if name.endswith(".md"):
-                for target in re.findall(r"\]\(([^)]+)\)", s):
+                for target in re.findall(r'(?:\]\(|(?:src|href)=")([^)"]+)[)"]', s):
                     if not target.startswith(("http:", "https:", "#")):
                         self.assertTrue(
                             (p.parent / target.split("#")[0]).exists(), (name, target)

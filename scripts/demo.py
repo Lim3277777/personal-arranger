@@ -13,7 +13,7 @@ async def run():
     cmd = StdioServerParameters(
         command=sys.executable,
         args=["-I", "-B", "-X", "utf8", str(Path(__file__).resolve().with_name("music_mcp.py"))],
-        env={k: v for k, v in os.environ.items() if k.startswith("PHRASEWEAVE_")},
+        env={k: v for k, v in os.environ.items() if k.startswith("ARRANGER_")},
     )
     async with stdio_client(cmd) as (inp, out), ClientSession(inp, out) as client:
         await client.initialize()

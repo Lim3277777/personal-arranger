@@ -5,8 +5,8 @@ import sys
 
 
 def candidates(platform, env):
-    if env.get("PHRASEWEAVE_REAPER"):
-        yield Path(env["PHRASEWEAVE_REAPER"])
+    if env.get("ARRANGER_REAPER"):
+        yield Path(env["ARRANGER_REAPER"])
     elif platform == "win32":
         for key in ("ProgramW6432", "ProgramFiles", "ProgramFiles(x86)"):
             if env.get(key):
@@ -21,4 +21,4 @@ def executable():
     for path in candidates(sys.platform, os.environ):
         if path.is_absolute() and path.is_file():
             return str(path)
-    raise FileNotFoundError("Set PHRASEWEAVE_REAPER to the absolute path of REAPER.")
+    raise FileNotFoundError("Set ARRANGER_REAPER to the absolute path of REAPER.")

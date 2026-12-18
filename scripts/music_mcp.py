@@ -28,7 +28,7 @@ import sound_scene
 from listening import Excerpt
 
 HOME = (
-    Path(os.getenv("PHRASEWEAVE_HOME") or Path.home() / "Music" / "PhraseWeave")
+    Path(os.getenv("ARRANGER_HOME") or Path.home() / "Music" / "personal-arranger")
     .expanduser()
     .resolve()
 )
@@ -39,9 +39,9 @@ if __name__ == "__main__":
     ROOT.mkdir(parents=True, exist_ok=True)
 RENDER_LOCK = threading.Lock()
 app = FastMCP(
-    "PhraseWeave",
+    "Personal Arranger",
     instructions=(
-        "PhraseWeave. Work locally, preview changes and preserve originals. Use production_workflow for guidance. 用 versions 选准作品，区分分析、试听和制作。保留用户喜欢的部分，按请求限定改动。"
+        "Personal Arranger. Work locally, preview changes and preserve originals. Use production_workflow for guidance. 用 versions 选准作品，区分分析、试听和制作。保留用户喜欢的部分，按请求限定改动。"
         "先听目标时间窗，指出这句谁是主角。记忆点问题先听陈述与回收、再用 hear_role 撤轨对照。从零重写仅带入指定输入和时间线。用 production_workflow 读取制作步骤。独奏自然、合奏突兀时，用 inspect_instrument_pass 指定 foreground 找同音重拨，"
         "先比较原版和减法方案。主奏先用 inspect_lead_choices 和 hear_lead_choice 对比快句与留白。乐句内部换音再查 inspect_guitar_joins。合奏节奏先查 inspect_rhythm_alignment，包络只用于定位，再听分轨。钢琴重叠查 inspect_piano_touch。混音查 inspect_mix_session。按需查 arranging_notes。"
         "有制作请求才写新版，核对源谱、实印音频、制作版与段外一致性。双工程交付前调用 delivery_check。已知问题未修复并复听通过时继续返工，任何改动使上轮审核失效。"
@@ -517,7 +517,7 @@ async def new_project(
     style: Literal["soft", "pocket", "drive"] = "soft",
     seed: int = 1130,
 ) -> dict:
-    """Create a score from parts, chords or a local source. Hum mode needs external dependencies. 新建独立歌曲。给 parts 音符、每小节一个和弦或PHRASEWEAVE_HOME 下相对路径。hum 识别单声哼唱，audio 保留录音，midi 读固定速度。只给和弦也可生成四大件。"""
+    """Create a score from parts, chords or a local source. Hum mode needs external dependencies. 新建独立歌曲。给 parts 音符、每小节一个和弦或ARRANGER_HOME 下相对路径。hum 识别单声哼唱，audio 保留录音，midi 读固定速度。只给和弦也可生成四大件。"""
 
     def run():
         with RENDER_LOCK:
@@ -785,7 +785,7 @@ async def listening_test(
 
 @app.tool(annotations=read)
 async def study_reference(source: str, start: float = 0, seconds: float = 16) -> dict:
-    """Inspect the envelope of a workspace recording. 读PHRASEWEAVE_HOME下相对路径的本地音视频，按秒选片段，提取八段强弱与起音、衰减线索。无转谱或上传。"""
+    """Inspect the envelope of a workspace recording. 读ARRANGER_HOME下相对路径的本地音视频，按秒选片段，提取八段强弱与起音、衰减线索。无转谱或上传。"""
     import musicians
 
     if Path(source).is_absolute():
@@ -1258,7 +1258,7 @@ def find_splice_sounds(
 
 @app.tool(annotations=read)
 def find_scene_sounds(query: str = "", limit: int = 12) -> dict:
-    """Search the workspace WAV collection. 查PHRASEWEAVE_HOME/samples中的本地短 WAV。按文件名关键词筛选，返回时长、频谱重心和校验值。无云端检索。"""
+    """Search the workspace WAV collection. 查ARRANGER_HOME/samples中的本地短 WAV。按文件名关键词筛选，返回时长、频谱重心和校验值。无云端检索。"""
     return sound_scene.inventory(query, limit)
 
 

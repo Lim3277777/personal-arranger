@@ -19,4 +19,4 @@
 
 - [主唱处理经验](https://www.soundonsound.com/techniques/vocal-processing)和[分组遮蔽研究](https://arxiv.org/abs/1803.09960)用于区分音量与频率遮蔽。
 - [ITU BS.1770](https://www.itu.int/rec/R-REC-BS.1770-5-202311-I/en) 和 [EBU Tech 3341](https://tech.ebu.ch/docs/tech/tech3341.pdf) 提供响度测量背景。导出使用 FFmpeg ebur128，分频检查见 [mix_audit.py](../scripts/mix_audit.py)。
-- 对比 [ReaMCP](https://github.com/danielkinahan/ReaMCP) 和 [REAPER DAW MCP](https://github.com/shvaykovski/reaper-daw-mcp-server) 的宿主操作。个人音乐室通常把修改写到独立源谱或工程，当前标签页接口用于检查和定位。
+- 对比 [ReaMCP](https://github.com/danielkinahan/ReaMCP) 和 [REAPER DAW MCP](https://github.com/shvaykovski/reaper-daw-mcp-server) 的宿主操作。个人编曲师通常把修改写到独立源谱或工程，当前标签页接口用于检查和定位。

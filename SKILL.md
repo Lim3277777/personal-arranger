@@ -1,9 +1,9 @@
 ---
-name: phraseweave
-description: Arrange original phrases, audition balance and review REAPER projects through the local PhraseWeave MCP server. 用 Astra 和个人音乐室编写乐句、选择本地音色、比较混音并复核 REAPER 工程。
+name: personal-arranger
+description: Arrange original phrases, audition balance and review REAPER projects through the local Personal Arranger MCP server. 用 Astra 和个人编曲师编写乐句、选择本地音色、比较混音并复核 REAPER 工程。
 ---
 
-# PhraseWeave · 个人音乐室
+# 个人编曲师
 
 Use the user's language. Read [workflow](WORKFLOW.md) or [工作流](WORKFLOW.zh-CN.md). If only the server is available, call production_workflow with language en or zh and section 0 for the index.
 

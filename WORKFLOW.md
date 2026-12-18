@@ -10,7 +10,7 @@ For `new_project`, supply fixed tempo, meter and `parts`. Note rows are [bar, be
 
 ## 2 Choose a sound
 
-Write down the role, register, attack and space left by the singer. Try a part already in the session. For other colours, search `find_scene_sounds` in the workspace samples directory or `find_splice_sounds` under `~/Splice/sounds`. Set `PHRASEWEAVE_SPLICE` to a dedicated absolute alternative. Narrow the query if `truncated` is true. The search ranks up to 120 candidate files by duration and first-second spectral centroid. It cannot infer permission, exact pitch or musical fit. Filename filters omit obvious loops only.
+Write down the role, register, attack and space left by the singer. Try a part already in the session. For other colours, search `find_scene_sounds` in the workspace samples directory or `find_splice_sounds` under `~/Splice/sounds`. Set `ARRANGER_SPLICE` to a dedicated absolute alternative. Narrow the query if `truncated` is true. The search ranks up to 120 candidate files by duration and first-second spectral centroid. It cannot infer permission, exact pitch or musical fit. Filename filters omit obvious loops only.
 
 ```sh
 .venv/bin/python scripts/client.py find_splice_sounds '{"query":"oud","seconds":0.8,"brightness":"dark"}'

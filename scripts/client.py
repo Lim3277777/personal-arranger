@@ -13,7 +13,7 @@ async def main():
         env={
             k: v
             for k, v in __import__("os").environ.items()
-            if k.startswith("PHRASEWEAVE_")
+            if k.startswith("ARRANGER_")
         },
     )
     async with stdio_client(cmd) as channels, ClientSession(*channels) as client:

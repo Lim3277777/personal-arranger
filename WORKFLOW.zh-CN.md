@@ -10,7 +10,7 @@
 
 ## 2 挑选音色
 
-确定这段缺的是节奏、和声、回应还是空间，再决定音区、起音、尾音和留白。先让已有乐器尝试。要换音色时用 `find_scene_sounds` 搜工作区 samples，或用 `find_splice_sounds` 检索 `~/Splice/sounds`。自定义目录用绝对路径 `PHRASEWEAVE_SPLICE`。按时长和首秒频谱重心排序，最多读取 120 个匹配文件。出现 `truncated` 就缩小关键词。文件名只能初筛明显循环，不能证明调性、许可或适用性。
+确定这段缺的是节奏、和声、回应还是空间，再决定音区、起音、尾音和留白。先让已有乐器尝试。要换音色时用 `find_scene_sounds` 搜工作区 samples，或用 `find_splice_sounds` 检索 `~/Splice/sounds`。自定义目录用绝对路径 `ARRANGER_SPLICE`。按时长和首秒频谱重心排序，最多读取 120 个匹配文件。出现 `truncated` 就缩小关键词。文件名只能初筛明显循环，不能证明调性、许可或适用性。
 
 ```sh
 .venv/bin/python scripts/client.py find_splice_sounds '{"query":"拨弦","seconds":0.8,"brightness":"dark"}'

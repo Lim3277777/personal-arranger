@@ -16,7 +16,7 @@ jobs:
       - name: Exercise the Windows launcher in a clean workspace
         shell: cmd
         run: |
-          set "PHRASEWEAVE_HOME=%RUNNER_TEMP%\Music Test"
+          set "ARRANGER_HOME=%RUNNER_TEMP%\Music Test"
           python -m venv .venv || exit /b 1
           call Windows.cmd || exit /b 1
           .venv\Scripts\python.exe -X utf8 scripts\client.py versions || exit /b 1

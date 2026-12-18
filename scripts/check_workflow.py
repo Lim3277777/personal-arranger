@@ -12,7 +12,7 @@ class Workflow(unittest.TestCase):
     def test_palette(self):
         with (
             tempfile.TemporaryDirectory() as tmp,
-            patch.dict(os.environ, PHRASEWEAVE_SPLICE=tmp),
+            patch.dict(os.environ, ARRANGER_SPLICE=tmp),
         ):
             p = Path(tmp)
             t = np.arange(S) / S
