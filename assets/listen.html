@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="zh-Hans"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'">
+<title>__SONG__ · 同步试听</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#171a1c;color:#f3f0e7;font:15px/1.55 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;--gold:#f4ca87;--teal:#8fdfcb;--line:#3c4144;--sub:#abb1b4}main{max-width:960px;margin:auto;padding:clamp(20px,6.5vh,72px) clamp(18px,4vw,48px) 25px}header,footer,.bar,.rail{display:flex;align-items:center;justify-content:space-between;gap:10px}header{padding-bottom:20px;border-bottom:1px solid var(--line);color:var(--sub);font-size:13px}header b{display:flex;align-items:center;gap:12px;color:#f2eee6;letter-spacing:2px}svg{display:block}h1{font-size:clamp(25px,3.8vw,39px);line-height:1.2;letter-spacing:-.7px;margin:32px 0 12px;font-weight:600}p{margin:0;color:var(--sub);font-size:14px}button{cursor:pointer;appearance:none;color:inherit;background:none;font:inherit;border:1px solid var(--line);border-radius:10px;transition:background .14s,color .14s}button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:3px}button:hover{background:#343a3c}nav{display:flex;gap:8px;flex-wrap:wrap;margin:25px 0 16px}nav button{color:#bdc3c6;padding:8px 15px;border-radius:6px;font-size:14px}nav button[aria-pressed=true]{background:#e3e5df;border-color:#e3e5df;color:#1b2022;font-weight:600}article{padding:20px clamp(14px,3vw,30px) 22px;background:#202427;border:1px solid var(--line);border-radius:18px}.switch{display:grid;grid-template-columns:1fr 1fr;gap:13px}.switch button{padding:10px 15px;display:flex;align-items:center;justify-content:space-between;gap:10px;color:var(--ink)}.switch button:first-child{--ink:var(--gold)}.switch button:last-child{--ink:var(--teal)}.switch button[aria-pressed=true]{color:#17191a;background:var(--ink);border-color:var(--ink)}.switch b{font:600 26px/1.5 ui-monospace,monospace}.switch span{font-size:14px;font-weight:600}.audio{height:clamp(114px,21vh,215px);position:relative;margin:22px 0 10px}canvas,input{position:absolute;inset:0;width:100%;height:100%;padding:0;margin:0}input{opacity:.001;cursor:crosshair}.audio:focus-within{outline:1px solid #aaa}.rail{font:12px/1.5 ui-monospace,monospace;color:var(--sub)}.bar{justify-content:flex-start;margin-top:22px;border-top:1px solid var(--line);padding-top:20px}.bar button{padding:10px 14px;display:flex;align-items:center;justify-content:center;gap:7px}.bar button:first-child{background:#eceeea;color:#202427;font-weight:600;min-width:100px}#repeat{margin-left:auto;color:#d4d7d8}#repeat[aria-pressed=true]{color:var(--teal);border-color:#619287}output{font:600 clamp(15px,2.5vw,20px) ui-monospace,monospace;margin-left:6px;color:#fff}footer{margin-top:18px;font-size:13px;color:var(--sub);flex-wrap:wrap}kbd{font:12px ui-monospace,monospace;color:#ddd;background:#282d30;padding:3px 6px;border:1px solid #414648;border-radius:5px}#error{color:#fda}.bar button:disabled{opacity:.55}@media(max-width:580px){header{font-size:11px}main{padding-top:20px}h1{margin-top:24px}nav{margin-top:20px}nav button{font-size:13px;padding:7px 10px}article{padding:15px}.bar{gap:6px}.bar button,.switch button{padding:9px 10px;font-size:13px}.bar button:first-child{min-width:70px}.switch span{font-size:12px}.keys{display:none}.bar output{margin-left:2px}#repeat svg{display:none}}
+</style>
+<main>
+<header><b><svg width="31" height="24" viewBox="0 0 31 24" aria-hidden="true"><path stroke="#f4ca87" stroke-width="3" d="M2 9v6m6-10v14m6-18v22"/><path stroke="#8fdfcb" stroke-width="3" d="M20 5v14m6-10v6"/></svg>同步试听</b><span>__MODE__</span></header>
+<h1>__SONG__</h1>
+<p>播放时随时切换 A 和 B，听同一处的变化。拖动波形可以回到刚才那一秒。</p>
+<nav aria-label="选择片段"></nav>
+<article>
+<div class="switch" role="group" aria-label="切换版本">
+<button id="a" aria-pressed="true"><b>A</b><span>当前版本</span></button><button id="b" aria-pressed="false"><b>B</b><span>调整后</span></button></div>
+<div class="audio"><canvas></canvas><input type="range" min="0" max="10000" value="0" aria-label="播放位置"></div>
+<div class="rail"><span id="from"></span><span id="pos"></span><span id="to"></span></div>
+<div class="bar">
+<button id="play">播放</button><button id="reset" title="回到片段开头">重听</button><output id="now"></output>
+<button id="repeat" aria-pressed="true"><svg width="18" height="18" viewBox="0 0 20 20" stroke="currentColor" fill="none" stroke-width="1.6"><path d="M2 10V7a3 3 0 0 1 3-3h11l-3-3m3 3-3 3M18 10v3a3 3 0 0 1-3 3H4l3 3m-3-3 3-3"/></svg>循环</button>
+</div></article>
+<footer><span>仅在本机播放，音频已内嵌</span><span class="keys"><kbd>空格</kbd> 播放或暂停　<kbd>A</kbd> <kbd>B</kbd> 切换版本</span></footer><p id="error" role="alert"></p>
+</main>
+<script>
+const data=__SOUNDS__;
+const $=s=>document.querySelector(s),cv=$('canvas'),ctx=cv.getContext('2d'),slider=$('input'),nav=$('nav'),AB=[$('#a'),$('#b')];
+let ac,buf=[],src=[],gains=[],i=0,which=0,playing=false,loop=true,offset=0,started=0,ticket=0,peaks=[],raf=0;
+const duration=()=>buf.length?buf[0].duration:data[i].end-data[i].start;
+function tm(t){return Math.floor(t/60)+":"+String(Math.floor(t%60)).padStart(2,"0")}
+function stamp(){let t=playing?Math.max(0,ac.currentTime-started):offset;return loop?t%duration():Math.min(duration(),t)}
+function draw(){
+const w=cv.width,h=cv.height,m=h/2,f=stamp()/duration();
+ctx.clearRect(0,0,w,h);ctx.fillStyle='#353a3d';for(let x=0;x<w;x+=w/8)ctx.fillRect(x,0,1,h);
+const p=peaks[which];if(p){for(let x=0;x<p.length;x++){let l=Math.max(1.2,p[x]*h*.48);ctx.fillStyle=x/p.length<=f?(which?'#8fdfcb':'#f4ca87'):(which?'#538e83':'#9b8059');ctx.fillRect(x*w/p.length,m-l,Math.max(1,w/p.length*.7),2*l)}}
+ctx.fillStyle='#fff';ctx.fillRect(Math.min(w-3,f*w),0,3,h);
+slider.value=f*10000;$('#now').value=tm(data[i].start+stamp());slider.setAttribute('aria-valuetext',$('#now').value)
+}
+function meter(){let scale=Math.min(2,devicePixelRatio||1);cv.width=cv.clientWidth*scale;cv.height=cv.clientHeight*scale;draw()}
+function sync(){cancelAnimationFrame(raf);draw();if(playing){if(!loop&&stamp()>=duration()-.001){halt();offset=0;draw();return}raf=requestAnimationFrame(sync)}}
+function halt(){offset=stamp();playing=false;src.forEach(x=>{try{x.stop()}catch(e){}x.disconnect()});src=[];gains.forEach(g=>g.disconnect());gains=[];$('#play').textContent='播放';cancelAnimationFrame(raf)}
+function start(){let at=ac.currentTime+.02;offset=offset>=duration()-.005?0:offset;started=at-offset;
+src=buf.map((buffer,j)=>{let x=ac.createBufferSource(),g=ac.createGain();x.buffer=buffer;x.loop=loop;g.gain.value=Number(j===which);x.connect(g).connect(ac.destination);x.start(at,offset);gains.push(g);return x});
+playing=true;$('#play').textContent="暂停";sync()}
+async function toggle(){if(playing){halt();return}if(!buf.length)return;await ac.resume();if(!playing&&buf.length)start()}
+function jump(v){let was=playing;halt();offset=v;if(was)start();else draw()}
+function choose(j){which=j;AB.forEach((b,k)=>b.setAttribute('aria-pressed',j===k));gains.forEach((g,k)=>{g.gain.cancelScheduledValues(ac.currentTime);g.gain.setValueAtTime(g.gain.value,ac.currentTime);g.gain.linearRampToValueAtTime(Number(j===k),ac.currentTime+.022)});draw()}
+async function load(n){const pass=++ticket;let was=playing;halt();offset=0;i=n;buf=[];peaks=[];$('#play').disabled=true;$('#error').textContent="";
+const clip=data[i];$('#from').textContent=tm(clip.start);$('#to').textContent=tm(clip.end);$('#pos').textContent=(n+1)+' / '+data.length;Array.from(nav.children).forEach((b,j)=>b.setAttribute('aria-pressed',j===n));meter();
+try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();let both=await Promise.all(clip.files.map(x=>ac.decodeAudioData(Uint8Array.from(atob(x),c=>c.charCodeAt(0)).buffer)));if(pass!==ticket)return;buf=both;
+peaks=buf.map(b=>{let x=b.getChannelData(0),y=b.getChannelData(1),p=new Float32Array(315);for(let k=0;k<x.length;k++){let j=Math.floor(k*p.length/x.length);p[j]=Math.max(p[j],Math.abs(x[k]),Math.abs(y[k]))}return p});let max=Math.max(...peaks[0],...peaks[1],.01);peaks.forEach(arr=>arr.forEach((v,k)=>arr[k]=v/max));meter();$('#play').disabled=false;if(was)await toggle()
+}catch(e){$('#error').textContent='音频未能载入。请使用 Safari 或 Chrome 打开此文件。'}}
+data.forEach((d,j)=>{let b=document.createElement('button');b.textContent=d.label;b.onclick=()=>load(j);nav.appendChild(b)});
+AB.forEach((b,j)=>b.onclick=()=>choose(j));$('#play').onclick=toggle;$('#reset').onclick=()=>jump(0);
+$('#repeat').onclick=()=>{let v=stamp();loop=!loop;$('#repeat').setAttribute('aria-pressed',loop);jump(v)};
+slider.oninput=()=>jump(Number(slider.value)/10000*duration());
+window.addEventListener('keydown',e=>{if(e.altKey||e.ctrlKey||e.metaKey||e.repeat)return;if(e.code==='Space'){e.preventDefault();toggle()}if(e.code==='KeyA'||e.code==='KeyB')choose(e.code==='KeyB'?1:0)});window.addEventListener('resize',meter);load(0);
+</script></html>

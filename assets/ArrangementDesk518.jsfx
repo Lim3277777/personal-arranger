@@ -1,0 +1,74 @@
+desc:Arrangement Desk 5.18
+// Post-fader band interaction and stereo-linked dynamics. Key on channels 3/4.
+slider1:2300<45,13000,1>Focus frequency (Hz)
+slider2:0.83<0.35,5,0.01>Focus Q
+slider3:0<0,6,0.01>Fixed cut (dB)
+slider4:0<0,6,0.01>Dynamic cut max (dB)
+slider5:-39<-70,-10,0.1>Band trigger (dBFS)
+slider6:0<0,1,1{Self,External 3+4}>Band key
+slider7:1<0,1,0.01>Side cut relative to mid
+slider8:-22<-55,-5,0.1>Compressor threshold (dBFS)
+slider9:1<1,5,0.01>Compression ratio
+slider10:2<0,6,0.01>Compression max (dB)
+slider11:14<1,90,0.1>Attack (ms)
+slider12:132<30,650,1>Release (ms)
+slider13:90<0,300,1>Detector high-pass (Hz)
+slider14:0<-9,6,0.001>Output trim (dB)
+in_pin:Main L
+in_pin:Main R
+in_pin:Key L
+in_pin:Key R
+out_pin:Main L
+out_pin:Main R
+
+@init
+count=0;
+function bp(x) instance(x1,x2,y1,y2) local(y) (
+  y = b0*(x-x2)+d1*y1+d2*y2;
+  x2=x1; x1=x; y2=y1; y1=y; y;
+);
+function hp(x) instance(mem) local(y) (
+  y = hp_g*(x-mem); mem=x-y; y;
+);
+function level(p) (10*log10(p/256+0.000000000000001););
+function follower(v,p) (v+(p-v)*(v>p?attack_g:release_g););
+
+@slider
+w0=2*$pi*slider1/srate;
+alpha=sin(w0)/(2*slider2);
+b0=alpha/(1+alpha);
+d1=2*cos(w0)/(1+alpha);
+d2=(alpha-1)/(1+alpha);
+attack_g=exp(-128000/(srate*slider11));
+release_g=exp(-128000/(srate*slider12));
+hp_g=exp(-2*$pi*slider13/srate);
+
+@sample
+l=spl0; r=spl1;
+bl=main_l.bp(l); br=main_r.bp(r);
+power_band+=bl*bl+br*br;
+slider6>0.5 ? (
+  kl=key_l.bp(spl2); kr=key_r.bp(spl3);
+  power_key+=kl*kl+kr*kr;
+);
+hl=det_l.hp(l); hr=det_r.hp(r);
+power_comp+=hl*hl+hr*hr;
+depth=1-10^(-.05*(slider3+eq_now));
+common=(1-slider7)*.5*(bl+br);
+factor=10^(.05*(slider14-comp_now));
+spl0=(l-depth*(slider7*bl+common))*factor;
+spl1=(r-depth*(slider7*br+common))*factor;
+eq_now+=eq_step; comp_now+=comp_step;
+count+=1;
+count>=128 ? (
+  eq_now=eq_next; comp_now=comp_next;
+  gate=min(1,max(0,(level(power_band)+64)/14));
+  u=min(1,max(0,(level(slider6>.5?power_key:power_band)-slider5)/12));
+  eq_next=follower(gate*slider4*u*u*(3-2*u),eq_now);
+  excess=level(power_comp)-slider8;
+  knee=excess>=3?excess:max(0,excess+3)^2/12;
+  comp_next=follower(min(slider10,knee*(1-1/slider9)),comp_now);
+  eq_step=(eq_next-eq_now)/128;
+  comp_step=(comp_next-comp_now)/128;
+  count=power_band=power_key=power_comp=0;
+);
